@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Characters schemaVersion="1">
+  <Character id="archive_keeper" name="記録の管理人" maxHp="72" speedDiceMin="2" speedDiceMax="6">
+    <Passives><Id>steady_focus</Id></Passives>
+    <StartingCards><Id>basic_slash</Id><Id>basic_guard</Id></StartingCards>
+  </Character>
+</Characters>
