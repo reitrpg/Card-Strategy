@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<StatusEffects schemaVersion="1">
+  <StatusEffect id="burn" name="火傷" kind="Debuff" stackRule="Add" duration="2">
+    <Description>ターン経過時に減衰する継続効果のサンプル。</Description>
+  </StatusEffect>
+  <StatusEffect id="振動" name="振動" kind="Debuff" stackRule="Add" duration="2">
+    <Description>蓄積値と持続時間を別々に管理する状態異常のサンプル。</Description>
+  </StatusEffect>
+</StatusEffects>
