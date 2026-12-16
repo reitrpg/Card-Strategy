@@ -1,0 +1,41 @@
+name: Blazor client build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "client/**"
+      - "Data/**"
+      - ".github/workflows/blazor-build.yml"
+  pull_request:
+    paths:
+      - "client/**"
+      - "Data/**"
+      - ".github/workflows/blazor-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Restore
+        run: dotnet restore client/CardStrategy.Client.csproj
+      - name: Build
+        run: dotnet build client/CardStrategy.Client.csproj --configuration Release --no-restore
+      - name: Publish
+        run: dotnet publish client/CardStrategy.Client.csproj --configuration Release --no-restore --output artifacts/client
+      - name: Upload Blazor artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: card-strategy-blazor-client
+          path: artifacts/client/wwwroot/
+          if-no-files-found: error
