@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Passives schemaVersion="1">
+  <Passive id="steady_focus" name="静かな集中" trigger="OnTurnStart" effectId="gain-light">
+    <Description>ターン開始時に効果を発動するサンプルパッシブ。</Description>
+  </Passive>
+</Passives>
