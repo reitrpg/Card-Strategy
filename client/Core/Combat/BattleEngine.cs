@@ -4,6 +4,7 @@ namespace CardStrategy.Client.Core.Combat;
 
 /// <summary>
 /// Deterministic battle rules live here. UI and VFX are observers only.
+/// A clash decides whether dice continue; it does not itself deal HP damage.
 /// </summary>
 public sealed class BattleEngine(DiceResolver dice)
 {
@@ -26,13 +27,23 @@ public sealed class BattleEngine(DiceResolver dice)
         if (!ally.IsAlive || !enemy.IsAlive) throw new InvalidOperationException("Dead combatants cannot clash.");
 
         var result = dice.Clash(ownMin, ownMax, enemyMin, enemyMax);
-        var target = result.Won ? enemy : ally;
-        var damage = result.Won ? result.OwnRoll : result.EnemyRoll;
-        var applied = target.TakeDamage(damage);
-        state.Log.Add($"{(result.Won ? ally.Name : enemy.Name)} wins the clash ({result.OwnRoll} - {result.EnemyRoll}); {target.Name} takes {applied} damage.");
-
-        if (state.IsVictory || state.IsDefeat) state.IsFinished = true;
+        var outcome = result.Tied ? "ties" : result.Won ? "wins" : "loses";
+        state.Log.Add($"{ally.Name} {outcome} the clash ({result.OwnRoll} - {result.EnemyRoll}).");
         return result;
+    }
+
+    public int ResolveHit(BattleState state, CombatantState attacker, CombatantState target, int damage)
+    {
+        EnsureActive(state);
+        EnsureParticipant(state.Allies.Concat(state.Enemies), attacker);
+        EnsureParticipant(state.Allies.Concat(state.Enemies), target);
+        if (!attacker.IsAlive || !target.IsAlive) throw new InvalidOperationException("Dead combatants cannot act.");
+        if (ReferenceEquals(attacker, target)) throw new ArgumentException("A combatant cannot target itself.");
+
+        var applied = target.TakeDamage(damage);
+        state.Log.Add($"{attacker.Name} hits {target.Name} for {applied} damage.");
+        if (state.IsVictory || state.IsDefeat) state.IsFinished = true;
+        return applied;
     }
 
     public void EndTurn(BattleState state)
