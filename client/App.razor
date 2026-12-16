@@ -1,0 +1,44 @@
+@page "/"
+@namespace CardStrategy.Client
+@using CardStrategy.Client.Vfx
+@inject VfxPlayer Vfx
+
+<PageTitle>記録図書館</PageTitle>
+
+<main class="library-shell">
+    <header class="library-header">
+        <div class="brand-mark">記録図書館</div>
+        <div class="header-caption">CARD STRATEGY — DEVELOPMENT BUILD</div>
+    </header>
+
+    <section class="prototype-panel">
+        <p class="eyebrow">NEW CLIENT FOUNDATION</p>
+        <h1>C# / XML / VFX</h1>
+        <p class="description">
+            ゲーム処理はC#、定義データはXML、画面はHTML/CSS、
+            視覚演出は独立したVFXレイヤーで管理します。
+        </p>
+        <div class="vfx-stage @(_playing ? "is-playing" : "")">
+            <div class="vfx-core"></div>
+            <div class="vfx-ring"></div>
+            <div class="vfx-flash"></div>
+            <span>VFX PREVIEW</span>
+        </div>
+        <button class="action-button" @onclick="PlayVfx">VFX演出テスト</button>
+        <p class="footnote">演出の再生状態は戦闘結果・ゲーム進行に影響しません。</p>
+    </section>
+</main>
+
+@code {
+    private bool _playing;
+
+    private async Task PlayVfx()
+    {
+        _playing = false;
+        await InvokeAsync(StateHasChanged);
+        await Task.Yield();
+        _playing = true;
+        await Vfx.PlayAsync("preview");
+        await InvokeAsync(StateHasChanged);
+    }
+}
