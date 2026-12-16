@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Cards schemaVersion="1">
+  <Card id="basic_slash" name="基本斬撃" cost="1">
+    <Description>基本的な斬撃ページ。</Description>
+    <Dice><Die type="Slash" min="3" max="6" /></Dice>
+    <Effects><Effect id="deal-damage" trigger="OnHit" vfx="slash-impact" /></Effects>
+  </Card>
+  <Card id="basic_guard" name="基本防御" cost="1">
+    <Description>攻撃を受け止める基本ページ。</Description>
+    <Dice><Die type="Block" min="2" max="5" /></Dice>
+    <Effects />
+  </Card>
+</Cards>
