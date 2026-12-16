@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Cards schemaVersion="1">
+  <!-- Sample data only. Gameplay effects are resolved by registered C# effect handlers. -->
+  <Card id="sample_basic_slash" name="基本斬撃" cost="1">
+    <Description>基本的な斬撃ページ。</Description>
+    <Dice>
+      <Die type="Slash" min="3" max="6" />
+    </Dice>
+    <Effects />
+  </Card>
+</Cards>
