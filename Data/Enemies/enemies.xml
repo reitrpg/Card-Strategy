@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Enemies schemaVersion="1">
+  <Enemy id="faceless_reader" name="無貌の閲覧者" maxHp="58" staggerResistance="Normal">
+    <Passives />
+    <IntentCards><Id>basic_slash</Id></IntentCards>
+  </Enemy>
+</Enemies>
