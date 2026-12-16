@@ -14,7 +14,7 @@ public sealed class DiceResolver(Random? random = null)
     {
         var own = Roll(ownMin, ownMax);
         var enemy = Roll(enemyMin, enemyMax);
-        return new ClashResult(own, enemy, own >= enemy);
+        return new ClashResult(own, enemy, own.CompareTo(enemy));
     }
 
     public static double WinRate(int ownMin, int ownMax, int enemyMin, int enemyMax)
@@ -27,10 +27,15 @@ public sealed class DiceResolver(Random? random = null)
         for (var enemy = enemyMin; enemy <= enemyMax; enemy++)
         {
             total++;
-            if (own >= enemy) wins++;
+            if (own > enemy) wins++;
         }
         return total == 0 ? 0 : (double)wins / total;
     }
 }
 
-public sealed record ClashResult(int OwnRoll, int EnemyRoll, bool Won);
+public sealed record ClashResult(int OwnRoll, int EnemyRoll, int Comparison)
+{
+    public bool Won => Comparison > 0;
+    public bool Lost => Comparison < 0;
+    public bool Tied => Comparison == 0;
+}
