@@ -33,6 +33,26 @@ jobs:
         run: dotnet build client/CardStrategy.Client.csproj --configuration Release --no-restore
       - name: Publish
         run: dotnet publish client/CardStrategy.Client.csproj --configuration Release --no-restore --output artifacts/client
+      - name: Install browser test dependencies
+        working-directory: client/e2e
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Prepare static site for browser tests
+        run: |
+          mkdir -p test-site/Card-Strategy
+          cp -a artifacts/client/wwwroot/. test-site/Card-Strategy/
+      - name: Run local web server and browser smoke tests
+        run: |
+          python3 -m http.server 4173 --directory test-site >/tmp/card-strategy-http.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID' EXIT
+          for i in $(seq 1 20); do
+            if curl --fail http://127.0.0.1:4173/Card-Strategy/ >/dev/null; then break; fi
+            sleep 1
+          done
+          cd client/e2e
+          node smoke.mjs
       - name: Upload Blazor artifact
         uses: actions/upload-artifact@v4
         with:
