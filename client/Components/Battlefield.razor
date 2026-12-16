@@ -1,0 +1,162 @@
+@using CardStrategy.Client.Core.Combat
+@inject CardStrategy.Client.Vfx.VfxPlayer Vfx
+
+<section class="battle-screen">
+    <header class="battle-topbar">
+        <div><span class="brand-mark">記録図書館</span><span class="chapter-tag">ACT 01 / 記録領域</span></div>
+        <div class="battle-controls"><span>TURN @_turn</span><button @onclick="ResetPlan">計画をリセット</button></div>
+    </header>
+
+    <div class="battlefield">
+        <section class="combat-side ally-side">
+            <div class="side-heading"><span>味方</span><span class="count">1 / 5</span></div>
+            <article class="unit-card ally-unit">
+                <div class="unit-art">記</div>
+                <div class="unit-info"><strong>記録の管理人</strong><span>HP 72 / 72</span><div class="hp-track"><i style="width:100%"></i></div></div>
+                <div class="unit-passives"><span>パッシブ</span><b>静かな集中</b></div>
+            </article>
+            <div class="dice-heading">速度ダイス <small>使用するダイスを選択</small></div>
+            <div class="speed-dice">
+                @foreach (var die in AllyDice)
+                {
+                    <button class="speed-die @(_selectedAllyDie == die ? "selected" : "")" @onclick="() => SelectAllyDie(die)">
+                        <small>速度</small><b>@(die + 2)</b>
+                    </button>
+                }
+            </div>
+        </section>
+
+        <section class="clash-column">
+            <div class="clash-header">CLASH / マッチング</div>
+            <div class="clash-board">
+                @if (_selectedAllyDie is not null && _selectedPage is not null && _selectedEnemyDie is not null)
+                {
+                    <div class="clash-card">
+                        <span>味方のページ</span><strong>@SelectedPageName</strong>
+                        <b>3–6</b>
+                    </div>
+                    <div class="clash-vs">VS</div>
+                    <div class="clash-card enemy-clash">
+                        <span>敵の行動</span><strong>斬撃</strong><b>2–5</b>
+                    </div>
+                    <div class="win-rate">
+                        <small>勝率（ダイス範囲の単純計算）</small>
+                        <strong>@WinRateText</strong>
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-clash">
+                        <span>対決の準備</span>
+                        <p>味方の速度ダイス → ページ → 敵の速度ダイスの順に選択</p>
+                    </div>
+                }
+            </div>
+            <div class="assignment-list">
+                <span>割り当て</span>
+                @if (_selectedPage is null)
+                {
+                    <small>未割り当て</small>
+                }
+                else
+                {
+                    <small>速度ダイス @(_selectedAllyDie + 1) → @SelectedPageName → 敵ダイス @(_selectedEnemyDie + 1)</small>
+                }
+            </div>
+            <button class="confirm-button" disabled="@(_selectedPage is null || _selectedEnemyDie is null)" @onclick="ConfirmAssignment">この割り当てを確定</button>
+        </section>
+
+        <section class="combat-side enemy-side">
+            <div class="side-heading"><span>敵</span><span class="count">1体</span></div>
+            <article class="unit-card enemy-unit">
+                <div class="unit-art">無</div>
+                <div class="unit-info"><strong>無貌の閲覧者</strong><span>HP 58 / 58</span><div class="hp-track enemy-hp"><i style="width:100%"></i></div></div>
+                <div class="unit-passives"><span>特性</span><b>未解析</b></div>
+            </article>
+            <div class="dice-heading">敵の行動予告 <small>ターン開始時に公開</small></div>
+            <div class="enemy-intents">
+                @foreach (var die in EnemyDice)
+                {
+                    <button class="intent-die @(_selectedEnemyDie == die ? "selected" : "")" disabled="@(_selectedPage is null)" @onclick="() => SelectEnemyDie(die)">
+                        <span>斬撃</span><b>2–5</b>
+                    </button>
+                }
+            </div>
+        </section>
+    </div>
+
+    <footer class="hand-panel">
+        <div class="hand-title"><span>手札</span><small>ページを選択して速度ダイスに割り当てる</small></div>
+        <div class="hand-cards">
+            @foreach (var card in Cards)
+            {
+                <button class="page-card @(card.Id == _selectedPage ? "selected" : "")" disabled="@(_selectedAllyDie is null)" @onclick="() => SelectPage(card.Id)">
+                    <span class="card-cost">@card.Cost</span><strong>@card.Name</strong><small>@card.Kind</small><p>@card.Description</p><b>@card.DiceRange</b>
+                </button>
+            }
+        </div>
+    </footer>
+    @if (_confirmed)
+    {
+        <div class="notice">割り当てを仮確定しました。戦闘解決ロジックは次の実装段階です。</div>
+    }
+</section>
+
+@code {
+    private readonly int[] AllyDice = [0, 1];
+    private readonly int[] EnemyDice = [0, 1];
+    private readonly List<DemoCard> Cards =
+    [
+        new("basic_slash", "基本斬撃", 1, "斬撃", "基本的な攻撃ページ。", "3–6"),
+        new("basic_guard", "基本防御", 1, "防御", "敵の攻撃に備えるページ。", "2–5"),
+        new("measured_strike", "測定打", 2, "斬撃", "安定した出目を狙うページ。", "4–7")
+    ];
+    private int _turn = 1;
+    private int? _selectedAllyDie;
+    private int? _selectedEnemyDie;
+    private string? _selectedPage;
+    private bool _confirmed;
+
+    private string SelectedPageName => Cards.First(x => x.Id == _selectedPage).Name;
+    private string WinRateText => $"{DiceResolver.WinRate(3, 6, 2, 5):P0}";
+
+    private void SelectAllyDie(int die)
+    {
+        _selectedAllyDie = die;
+        _selectedEnemyDie = null;
+        _selectedPage = null;
+        _confirmed = false;
+    }
+
+    private void SelectPage(string id)
+    {
+        if (_selectedAllyDie is null) return;
+        _selectedPage = id;
+        _selectedEnemyDie = null;
+        _confirmed = false;
+    }
+
+    private void SelectEnemyDie(int die)
+    {
+        if (_selectedPage is null) return;
+        _selectedEnemyDie = die;
+        _confirmed = false;
+    }
+
+    private async Task ConfirmAssignment()
+    {
+        if (_selectedPage is null || _selectedEnemyDie is null) return;
+        _confirmed = true;
+        await Vfx.PlayAsync("clash-assigned");
+    }
+
+    private void ResetPlan()
+    {
+        _selectedAllyDie = null;
+        _selectedEnemyDie = null;
+        _selectedPage = null;
+        _confirmed = false;
+    }
+
+    private sealed record DemoCard(string Id, string Name, int Cost, string Kind, string Description, string DiceRange);
+}
